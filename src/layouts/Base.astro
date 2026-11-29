@@ -79,6 +79,97 @@ const {
       </section>
       </footer>
     </div>
+    <script>
+      const citations = document.querySelectorAll('.pn-prose .pn-citation');
+      if (citations.length > 0) {
+        document.documentElement.classList.add('pn-has-js');
+        const timers = new WeakMap();
+        let active = null;
+
+        const cancelClose = (cite) => {
+          const timer = timers.get(cite);
+          if (timer !== undefined) {
+            window.clearTimeout(timer);
+            timers.delete(cite);
+          }
+        };
+
+        const closeNow = (cite) => {
+          if (!cite) return;
+          cancelClose(cite);
+          cite.classList.remove('is-open');
+          if (active === cite) active = null;
+        };
+
+        const positionPopup = (popup) => {
+          popup.style.left = '';
+          popup.classList.remove('is-below');
+          const pad = 16;
+          let rect = popup.getBoundingClientRect();
+          if (rect.top < pad) {
+            popup.classList.add('is-below');
+            rect = popup.getBoundingClientRect();
+          }
+          let shift = 0;
+          if (rect.right > window.innerWidth - pad) {
+            shift = window.innerWidth - pad - rect.right;
+          }
+          if (rect.left + shift < pad) {
+            shift += pad - (rect.left + shift);
+          }
+          if (shift !== 0) {
+            popup.style.left = `${shift}px`;
+          }
+        };
+
+        const openCite = (cite) => {
+          cancelClose(cite);
+          if (active && active !== cite) closeNow(active);
+          active = cite;
+          cite.classList.add('is-open');
+          const popup = cite.querySelector('.pn-citation-popup');
+          if (popup) positionPopup(popup);
+        };
+
+        const scheduleClose = (cite) => {
+          cancelClose(cite);
+          timers.set(
+            cite,
+            window.setTimeout(() => {
+              if (!cite.matches(':hover') && !cite.matches(':focus-within')) {
+                closeNow(cite);
+              }
+            }, 250),
+          );
+        };
+
+        citations.forEach((cite) => {
+          const popup = cite.querySelector('.pn-citation-popup');
+          cite.addEventListener('mouseenter', () => openCite(cite));
+          cite.addEventListener('mouseleave', (event) => {
+            if (!cite.contains(event.relatedTarget)) scheduleClose(cite);
+          });
+          cite.addEventListener('focusin', () => openCite(cite));
+          cite.addEventListener('focusout', (event) => {
+            if (!cite.contains(event.relatedTarget)) scheduleClose(cite);
+          });
+          if (popup) {
+            popup.addEventListener('mouseenter', () => cancelClose(cite));
+            popup.addEventListener('mouseleave', (event) => {
+              if (!cite.contains(event.relatedTarget)) scheduleClose(cite);
+            });
+          }
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && active) closeNow(active);
+        });
+
+        document.addEventListener('click', (event) => {
+          if (active && !active.contains(event.target)) closeNow(active);
+        });
+      }
+    </script>
   </body>
 </html>
 
@@ -746,10 +837,79 @@ const {
 
   /* Bibliography from rehype-citation ([@key] cites, [^ref] placement). */
   .pn-prose .references .csl-entry {
+    font-size: 16px;
     padding-left: 1.5em;
     text-indent: -1.5em;
     margin: 0 0 0.6rem;
     overflow-wrap: anywhere;
+  }
+
+  .pn-prose .pn-citation {
+    position: relative;
+  }
+
+  .pn-prose .pn-citation > a {
+    text-decoration-style: dotted;
+  }
+
+  .pn-prose .pn-citation-popup {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    bottom: calc(100% + 0.45rem);
+    width: max-content;
+    max-width: min(28rem, calc(100vw - 2rem));
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    user-select: text;
+    cursor: auto;
+  }
+
+  .pn-prose .pn-citation-popup::before {
+    content: '';
+    position: absolute;
+    left: -0.5rem;
+    right: -0.5rem;
+    top: 100%;
+    height: 0.75rem;
+  }
+
+  .pn-prose .pn-citation-popup.is-below {
+    top: calc(100% + 0.45rem);
+    bottom: auto;
+  }
+
+  .pn-prose .pn-citation-popup.is-below::before {
+    top: auto;
+    bottom: 100%;
+  }
+
+  .pn-prose .pn-citation-popup-entry {
+    display: block;
+  }
+
+  .pn-prose .pn-citation-popup-entry + .pn-citation-popup-entry {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-border-tertiary);
+  }
+
+  html:not(.pn-has-js) .pn-prose .pn-citation:hover .pn-citation-popup,
+  html:not(.pn-has-js) .pn-prose .pn-citation:focus-within .pn-citation-popup,
+  .pn-prose .pn-citation.is-open .pn-citation-popup {
+    display: block;
   }
 
   .pn-back-link {
