@@ -132,10 +132,73 @@ function attachCitationPopups(node, entries) {
   node.children?.forEach((child) => attachCitationPopups(child, entries));
 }
 
+function normalizeRawBackmatter(tree) {
+  if (!tree.children) return;
+  const start = tree.children.findIndex(
+    (child) => child.type === 'raw' && /<div\b[^>]*\bpn-backmatter\b/i.test(child.value || ''),
+  );
+  if (start === -1) return;
+
+  let depth = 1;
+  let end = -1;
+  for (let i = start + 1; i < tree.children.length; i++) {
+    const child = tree.children[i];
+    if (child.type === 'raw' && child.value) {
+      const opens = (child.value.match(/<div\b/gi) || []).length;
+      const closes = (child.value.match(/<\/div\s*>/gi) || []).length;
+      depth += opens - closes;
+      if (depth <= 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end === -1) return;
+
+  const inner = tree.children.slice(start + 1, end);
+  tree.children.splice(start, end - start + 1, {
+    type: 'element',
+    tagName: 'div',
+    properties: { className: ['pn-backmatter'] },
+    children: inner,
+  });
+}
+
+function isBackmatterPart(node) {
+  return (
+    node.type === 'element' &&
+    (hasClass(node, 'footnotes') || hasClass(node, 'pn-backmatter') || hasClass(node, 'references'))
+  );
+}
+
+function wrapBackmatterBand(tree) {
+  if (!tree.children) return;
+  normalizeRawBackmatter(tree);
+
+  const indices = [];
+  tree.children.forEach((child, idx) => {
+    if (isBackmatterPart(child)) indices.push(idx);
+  });
+  if (indices.length === 0) return;
+
+  const firstIndex = indices[0];
+  const parts = [];
+  for (let i = indices.length - 1; i >= 0; i--) {
+    parts.unshift(tree.children.splice(indices[i], 1)[0]);
+  }
+  tree.children.splice(firstIndex, 0, {
+    type: 'element',
+    tagName: 'div',
+    properties: { className: ['pn-backmatter-band'] },
+    children: parts,
+  });
+}
+
 export default function rehypeBibLinks() {
   return (tree) => {
     walk(tree);
     moveFootnotesBeforeBackmatter(tree);
     attachCitationPopups(tree, collectBibliography(tree));
+    wrapBackmatterBand(tree);
   };
 }
