@@ -1,8 +1,7 @@
 ---
 title: "It's time to hyper-personalize models, again"
 description: Tuning models for extremely personal use cases is not a bad pattern anymore.
-pubDate: 2026-11-26
-draft: false
+pubDate: 2026-11-30
 ---
 
 In the beginning, Machine Learning (ML) models were research prototypes that
