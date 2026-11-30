@@ -20,6 +20,7 @@ const {
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="alternate" type="application/atom+xml" title="Panini" href="/atom.xml" />
     <title>{title}</title>
     <style>
       @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap');
@@ -35,6 +36,14 @@ const {
             <a href="/resources" class:list={['pn-nav-link', { active: activeNav === 'resources' }]} aria-current={activeNav === 'resources' ? 'page' : undefined}>Resources</a>
           </div>
         </div>
+        <a href="/atom.xml" class="pn-nav-feed" title="Atom feed" aria-label="Atom feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a9 9 0 0 1 9 9" />
+            <path d="M4 4a16 16 0 0 1 16 16" />
+            <circle cx="5" cy="19" r="1" fill="currentColor" stroke="none" />
+          </svg>
+          Atom
+        </a>
       </nav>
 
       <main>
@@ -285,6 +294,27 @@ const {
     color: var(--color-text-primary);
     font-weight: 500;
     border-bottom-color: var(--color-text-primary);
+  }
+
+  .pn-nav-feed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--color-text-tertiary);
+    text-decoration: none;
+  }
+
+  .pn-nav-feed:hover {
+    color: var(--color-text-primary);
+  }
+
+  .pn-nav-feed svg {
+    width: 12px;
+    height: 12px;
   }
 
   .pn-info-btn {
@@ -964,26 +994,9 @@ const {
     display: block;
   }
 
-  .pn-back-link {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    margin: 0 0 2.5rem;
-  }
-
-  .pn-back-link:hover {
-    color: var(--color-text-primary);
-  }
-
   @media (max-width: 480px) {
     .pn-nav {
-      flex-direction: column;
       align-items: flex-start;
-      gap: 0.75rem;
     }
 
     .pn-nav-left {
