@@ -192,11 +192,12 @@ follow as similar results have been found in many other works.
 
 </aside>
 
-Because hyper-personalization means not thinking about the whole universe, we
-should also be able to cut down model size reasonably. Even a tiny model like
+And it's not just accuracy. Because hyper-personalization means not thinking
+about the whole universe, we can also cut down model size by dropping what only
+serves everyone else. Even a tiny model like
 [whistle](https://cactuscompute.com/blog/whistle), which is about 17 MB for
-English, can be taken down for specific use case. In this case let's touch the
-other side of the model. Nearly half of whistle's file is vocabulary: engram
+English, can be trimmed down for a specific use case. In this case, let's touch
+the other side of the model. Nearly half of whistle's file is vocabulary: engram
 n-gram tables feeding the decoder, plus the token embedding, and we use only
 part of that. We cut down the engram tables from 18,432 to 2,304 slots,
 weighting merges by our text. We also dropped the engram tables from 2-bit to
@@ -275,11 +276,6 @@ work really well for personal dictation.
 
 ---
 
-It's not a bad pattern now to recommend fine-tuning at lower levels than
-before. It's possible, it's easy, it works, and is valuable in many
-situations. Of course there are hidden costs here too but they are all much more
-manageable than before.
-
 Here are a few more works that might interest you if you like this
 direction. @shor2019personalizing is a precursor for adapting a general STT
 model to an individual speaker with atypical speech. It also motivates tuning
@@ -290,9 +286,11 @@ limits. @zhao2024quantised combine quantization and speaker adaptation, closely
 related to the model size and recovery experiment above. @agarwal2025universal
 cover a few-shot version of personalization for dysarthric speech.
 
-Hopefully this bandwagon catches on and we get a wave of hyper-personalized
-models running locally and solving for more difficult use cases, instead of
-large APIs that prioritize improvements on more common ones.
+It's not a bad pattern now to recommend fine-tuning at lower levels than
+before—there are still hidden costs, but they're all much more manageable than
+they used to be. Hopefully this catches on and we get a wave of
+hyper-personalized models running locally for harder use cases, instead of large
+APIs that prioritize the common ones.
 
 <div class="pn-backmatter">
 
